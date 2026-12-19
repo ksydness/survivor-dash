@@ -11,7 +11,7 @@ import { usePullRefresh } from '../../PullToRefresh';
 import { CSS } from './dash/styles';
 import { IconNext, IconPrev, IconRefresh } from './dash/bits';
 import { asOf, weekLabel } from './dash/model';
-import { readSeen, revealInfo, shieldFor, shielded, writeSeen, type RevealInfo } from './dash/spoiler';
+import { isFinaleWeek, readSeen, revealInfo, shieldFor, shielded, writeSeen, type RevealInfo } from './dash/spoiler';
 import RevealSplash, { SHIELD_CSS } from '../../RevealSplash';
 import { unlockRevealSound } from '@/lib/revealSound';
 import Leaderboard from './dash/Leaderboard';
@@ -166,6 +166,7 @@ export default function Dashboard({ season }: { season: number }) {
   const nextHidden = shield?.on ? shield.hidden[0] : null;
   // a newer week is hidden: the big banner sits on the Leaderboard; every tab gets a small "Week N ›" pill in the week bar
   const revealWeek = nextHidden !== null ? weekLabel(data, (data.meta.scored_weeks ?? [])[nextHidden]) : null;
+  const revealFinale = isFinaleWeek(data, revealWeek);
   // Reveal = this hidden week and every later one (the splash chains them); Replay = one revealed week again
   function openReveal() {
     if (!shield?.on) return;
@@ -202,7 +203,7 @@ export default function Dashboard({ season }: { season: number }) {
           <button type="button" className="iconbtn" aria-label="Previous week" disabled={sw.length === 0 || k <= 0} onClick={() => goTo(k - 1)}><IconPrev /></button>
           <div className="lbl" aria-live="polite">{label}{live && <span className="live">Live</span>}{k < last && <span className="sr"> (earlier week)</span>}</div>
           {revealWeek !== null && k >= last
-            ? <button type="button" className="wpill" aria-label={`Week ${revealWeek} scores are in — reveal`} onClick={openReveal}>Week {revealWeek} ›</button>
+            ? <button type="button" className="wpill" aria-label={revealFinale ? 'The final scores are in — reveal' : `Week ${revealWeek} scores are in — reveal`} onClick={openReveal}>{revealFinale ? 'Finale' : `Week ${revealWeek}`} ›</button>
             : <button type="button" className="iconbtn" aria-label="Next week" disabled={sw.length === 0 || k >= last} onClick={() => goTo(k + 1 >= last ? null : k + 1)}><IconNext /></button>}
         </nav>
         {k < last && <button type="button" className="latest" onClick={() => goTo(null)}>Back to latest (Week {weekLabel(base, sw[last])}) »</button>}
@@ -211,7 +212,7 @@ export default function Dashboard({ season }: { season: number }) {
             <style>{SHIELD_CSS}</style>
             <span className="sic" aria-hidden>🔥</span>
             <span className="stx">
-              <b>Week {revealWeek} scores are in</b>
+              <b>{revealFinale ? 'The final scores are in' : `Week ${revealWeek} scores are in`}</b>
               <span>{last >= 0 ? `Showing through Week ${weekLabel(base, sw[last])}.` : 'Nothing shown yet.'} Watched it?</span>
             </span>
             <button type="button" className="sbtn" onClick={openReveal}>Reveal</button>

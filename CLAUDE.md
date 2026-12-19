@@ -58,7 +58,7 @@ The app is driven by a **Seasons control tab** so all commissioner actions happe
 (never in code or a separate admin tool). One-time setup: publish that tab to web as CSV and set
 `SEASONS_CSV_URL`.
 
-**Seasons tab** columns (found by header): `Season | Name | Status | Episodes URL | Contestants URL | Leaderboard URL | Scoring URL | Draft URL | Weeks | Teams | Voters`
+**Seasons tab** columns (found by header): `Season | Name | Status | Episodes URL | Contestants URL | Leaderboard URL | Scoring URL | Draft URL | Weeks | Teams | Voters | Finale`
 
 - `Status` is one of: `drafting` (show the draft room), `active` (normal dashboard), `final` (over).
 - `Teams` (optional, last column): the league's teams pipe-separated, e.g.
@@ -67,6 +67,8 @@ The app is driven by a **Seasons control tab** so all commissioner actions happe
 - `Voters` (optional): who votes on viewing nights, pipe-separated first names, e.g.
   `Kenny|Lena|Tony|Karina|Megan|Jake|Will|Kathleen` (Colt, Anna and Dan don't vote). The newest row
   that has it wins; blank everywhere = every first name in the current season's team names.
+- `Finale` (optional): the sheet week number of the season's last score update — that week plays the finale
+  reveal (see Spoiler shield → Finale reveal). Blank = not marked yet.
 
 - **Start a new season**: copy last season's sheet (keeps Apps Script + Scoring + Input), run the
   draft, fill the **Contestants** tab (name + team), publish the new sheet's tabs to web as CSV,
@@ -411,6 +413,20 @@ ahead of the scores at the latest week (that player still counts as in).
   "Scores through Week N · no spoilers", no leader.
 - An Out cell without a week number ("x") can't be shielded (no week to hide it behind) — type the week.
 - Not built (Kenny liked the reveal being the fun part): auto-reveal for people who were at a Survivor night.
+- **Finale reveal (2026-12-19)**: the finale can't be "the next reveal" — the finale episode often has several
+  boots and the group does a mid-episode score update before the final vote. So Kenny marks it in the sheet:
+  the Seasons tab's optional **`Finale`** column (header-located) holds the sheet week number of the season's
+  last score update (`14` or `Week 14`). Only that week plays the finale (`RevealInfo.finale`,
+  `isFinaleWeek()`); a mid-episode week before it is a normal reveal. Blank = no finale yet.
+  The finale splash (`RevealSplash.tsx`, `planCount`): gold "The final scores" beat (3s) → board → teams count
+  **one place at a time from last** ("Who finishes 4th?", tied teams together, row dims once placed) → everyone
+  ranked 1st/2nd counts together ("The final two") → drumroll "And your Season N champions are…" → champions
+  header (🏆, team color, total, "won by N"; co-champions on a tie) + confetti + fanfare (`drumroll`/`fanfare`
+  in `lib/revealSound.ts`). Pacing knobs: `F_*` constants. Also: strip/pill say "The final scores are in" /
+  "Finale ›", the chain button says "Reveal the finale 🏆", the push title is "The final scores are in", and
+  `recap()` treats the finale week as final ("… win the season", "Season recap") before Finalize Season runs.
+  ⚠ Finalize Season flips Status to `final`, which turns the shield off (everyone sees the winner) — run it
+  after everyone has revealed. Replay on the recap card still plays the finale version after that.
 
 ## Environment variables (set in Vercel dashboard)
 

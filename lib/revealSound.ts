@@ -72,3 +72,23 @@ export function whoosh() {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
   o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.65);
 }
+
+/** finale: a snare-ish roll that swells for `sec` seconds (the "and the winner is…" pause) */
+export function drumroll(sec: number) {
+  const c = ready(); if (!c) return;
+  const t = c.currentTime;
+  const n = Math.max(1, Math.floor(sec / 0.055));
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    tone(c, 180 + 40 * Math.random(), t + i * 0.055, 0.05, 0.03 + 0.09 * p, 'square');
+  }
+}
+
+/** finale: the champions — a rising fanfare over a big low hit */
+export function fanfare() {
+  const c = ready(); if (!c) return;
+  const t = c.currentTime;
+  tone(c, 82.4, t, 1.2, 0.4, 'sine');
+  [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(c, f, t + i * 0.13, 0.35, 0.1));
+  [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(c, f, t + 0.55, 1.8, 0.08));
+}

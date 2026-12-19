@@ -231,12 +231,13 @@ export interface RegistryRow {
   urls: { episodes: string; contestants: string; leaderboard: string; scoring?: string; draft?: string };
   teams: string[]; // optional Teams column (pipe-separated), used by the draft room
   voters: string[]; // optional Voters column (pipe-separated): who votes on viewing nights
+  finale_week: number | null; // optional Finale column: the sheet week number of the season's last score update
 }
 
 /**
  * The "Seasons" control tab — the app's index of which seasons exist.
  * Columns (found by header, any order): Season | Name | Status | Episodes URL | Contestants URL | Leaderboard URL |
- * Scoring URL | Draft URL | Weeks | Teams | Voters
+ * Scoring URL | Draft URL | Weeks | Teams | Voters | Finale
  * - Status: "active" (normal dashboard), "final" (season over), or "drafting" (show the draft room).
  * - Teams (optional): the league's teams pipe-separated, e.g. "Kenny + Lena|Tony + Karina|Megan + Jake|Will + Kathleen + Anna".
  *   Used by the draft room; if blank it falls back to the distinct teams found in the Contestants tab.
@@ -255,7 +256,7 @@ export function parseRegistry(rows: string[][]): RegistryRow[] {
     season: col(/^season$/, 0), name: col(/^name$/, 1), status: col(/^status$/, 2),
     episodes: col(/^episodes?\b/, 3), contestants: col(/^contestants?\b/, 4), leaderboard: col(/^leaderboard\b/, 5),
     scoring: col(/^scoring\b/, 6), weeks: col(/^weeks?$/, 7), teams: col(/^teams?$/, 8), draft: col(/^draft\b/, -1),
-    voters: col(/^voters?$/, -1),
+    voters: col(/^voters?$/, -1), finale: col(/^finale\b/, -1),
   };
   const cell = (r: string[], i: number) => (i >= 0 ? (r[i] || '').trim() : '');
   return rows.slice(1)
@@ -275,6 +276,8 @@ export function parseRegistry(rows: string[][]): RegistryRow[] {
         num_weeks: cell(r, C.weeks) ? num(cell(r, C.weeks)) : 14,
         teams: cell(r, C.teams).split('|').map(x => x.trim()).filter(Boolean),
         voters: cell(r, C.voters).split('|').map(x => x.trim()).filter(Boolean),
+        // a plain week number ("14", "Week 14"); anything else = no finale marked yet
+        finale_week: (() => { const m = cell(r, C.finale).match(/^(?:week\s*)?(\d+)$/i); return m ? Number(m[1]) : null; })(),
       };
     });
 }

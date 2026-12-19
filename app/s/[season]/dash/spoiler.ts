@@ -93,7 +93,12 @@ export interface RevealInfo {
   more: number;               // weeks still hidden after this one
   before: Standing[];         // the board going in (previous week, or everyone at 0)
   after: Standing[];          // the board after this week — the splash counts from one to the other
+  finale: boolean;            // the registry's Finale week: the splash plays the finale version
+  season: number;
 }
+/** this sheet week is the one Kenny marked as the finale (registry "Finale" column) */
+export const isFinaleWeek = (d: SeasonPayload, week: number | null | undefined) =>
+  week != null && d.meta.finale_week != null && d.meta.finale_week === week;
 export function revealInfo(d: SeasonPayload, k: number): RevealInfo {
   const sw = d.meta.scored_weeks ?? [];
   const at = seenAsOf(d, k);
@@ -111,5 +116,7 @@ export function revealInfo(d: SeasonPayload, k: number): RevealInfo {
     more: sw.length - 1 - k,
     before: standings(seenAsOf(d, k - 1)),
     after: standings(at),
+    finale: isFinaleWeek(d, wk),
+    season: d.meta.season,
   };
 }
