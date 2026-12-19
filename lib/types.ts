@@ -12,6 +12,8 @@ export interface SeasonMeta {
   week_labels?: number[];
   /** 0-based indexes of the week columns that have been scored, oldest first */
   scored_weeks?: number[];
+  /** registry "Finale" column: the sheet week number of the last score update — that week gets the finale reveal */
+  finale_week?: number | null;
 }
 
 export interface DraftData {

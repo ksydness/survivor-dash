@@ -125,14 +125,15 @@ export function recap(d: SeasonPayload) {
   if (!sw.length || !d.teamTotals.length) return null;
   const k = sw.length - 1;
   const wk = weekLabel(d, sw[k]);
-  const final = d.meta.status === 'final';
+  // the finale week (registry "Finale" column) reads as the end of the season even before Finalize Season runs
+  const final = d.meta.status === 'final' || (d.meta.finale_week != null && d.meta.finale_week === wk);
   const leader = d.teamTotals[0];
   const leaders = d.teamTotals.filter(t => t.total === leader.total).map(t => t.team);
   const prevLeaders = Object.entries(d.ranks).filter(([, r]) => r.length >= 2 && r[r.length - 2] === 1).map(([t]) => t);
   const second = d.teamTotals.find(t => t.total < leader.total);
 
   let headline: string;
-  if (leaders.length > 1) headline = `${leaders.join(' and ')} are tied for 1st`;
+  if (leaders.length > 1) headline = final ? `${leaders.join(' and ')} share the title` : `${leaders.join(' and ')} are tied for 1st`;
   else if (final) headline = `${leader.team} win the season`;
   else if (k > 0 && prevLeaders.length && !prevLeaders.includes(leader.team)) headline = `${leader.team} take the lead`;
   else headline = k === 0 ? `${leader.team} lead after Week ${wk}` : `${leader.team} stay on top`;

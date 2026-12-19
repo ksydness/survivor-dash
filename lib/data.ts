@@ -176,6 +176,6 @@ export async function getSeasonPayload(season: number, fresh = false): Promise<S
     };
   });
 
-  const meta: SeasonMeta = { season: row.season, name: row.name, status: row.status, num_weeks: numWeeks, last_synced_at: new Date().toISOString(), tracks_eliminations: tracksOut, week_labels: labels, scored_weeks: scoredIdx };
+  const meta: SeasonMeta = { season: row.season, name: row.name, status: row.status, num_weeks: numWeeks, last_synced_at: new Date().toISOString(), tracks_eliminations: tracksOut, week_labels: labels, scored_weeks: scoredIdx, finale_week: row.finale_week };
   return { meta, contestants, teamTotals, ranks, highlights: normHighlights, history, draft };
 }

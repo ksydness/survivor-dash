@@ -109,7 +109,8 @@ export function buildScoreMessage(d: SeasonPayload): PushMessage | null {
   if (!lw) return null;
   return {
     // no emoji prefix: the notification already shows the app's 🔥 icon
-    title: `Week ${lw.label} scores are in`,
+    // the registry's Finale week gets its own ping (still no spoilers)
+    title: d.meta.finale_week === lw.label ? 'The final scores are in' : `Week ${lw.label} scores are in`,
     body: 'No spoilers here — open it when you\'ve watched.',
     url: `/s/${d.meta.season}?sync=1`,
     tag: `scores-${d.meta.season}-${lw.label}`,

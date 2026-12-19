@@ -98,7 +98,7 @@ export default function SeasonCard({ season, name, active, frames, reveals, hadC
           <style>{SHIELD_CSS}</style>
           <span className="sic" aria-hidden>🔥</span>
           <span className="stx">
-            <b>Week {nextReveal.week} scores are in</b>
+            <b>{nextReveal.finale ? 'The final scores are in' : `Week ${nextReveal.week} scores are in`}</b>
             <span>{f.week !== null ? `Showing through Week ${f.week}.` : 'Nothing shown yet.'} Watched it?</span>
           </span>
           <button type="button" className="sbtn" onClick={() => { unlockRevealSound(); setSplash(reveals.slice(i)); }}>Reveal</button>
